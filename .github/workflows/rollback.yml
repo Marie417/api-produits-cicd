@@ -1,0 +1,36 @@
+name: Rollback API Produits
+
+# Lancement manuel : onglet Actions > Rollback API Produits > Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag de l'image à redéployer (ex. : a1b2c3d)"
+        required: true
+
+env:
+  IMAGE_NAME: mary0605/api-produits
+  CONTAINER_NAME: api-produits
+  PORT_HOTE: 8080
+
+jobs:
+  rollback:
+    runs-on: self-hosted
+    steps:
+      - name: Récupérer l'ancienne version
+        run: docker pull ${{ env.IMAGE_NAME }}:${{ inputs.version }}
+
+      - name: Remplacer le conteneur
+        run: |
+          docker stop ${{ env.CONTAINER_NAME }} || true
+          docker rm   ${{ env.CONTAINER_NAME }} || true
+          docker run -d \
+            --name ${{ env.CONTAINER_NAME }} \
+            --restart unless-stopped \
+            -p ${{ env.PORT_HOTE }}:8080 \
+            ${{ env.IMAGE_NAME }}:${{ inputs.version }}
+
+      - name: Vérifier
+        run: |
+          sleep 5
+          curl --fail http://localhost:${{ env.PORT_HOTE }}/
