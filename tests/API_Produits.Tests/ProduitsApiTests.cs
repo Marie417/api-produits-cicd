@@ -32,7 +32,7 @@ public class ProduitsApiTests
         var produits = await _client.GetFromJsonAsync<List<Produit>>("/api/produits");
 
         Assert.That(produits, Is.Not.Null);
-        Assert.That(produits, Has.Count.EqualTo(3));
+        Assert.That(produits, Has.Count.EqualTo(4));
     }
 
     [Test]
